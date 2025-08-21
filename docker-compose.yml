@@ -1,0 +1,87 @@
+version: '3.8'
+
+services:
+  genai-app:
+    build: .
+    container_name: genai-framework
+    ports:
+      - "8000:8000"  # API Server
+      - "8080:8080"  # Metrics/Monitoring
+    environment:
+      - PYTHONPATH=/app
+      - PYTHONUNBUFFERED=1
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+      - REDIS_URL=${REDIS_URL:-redis://redis:6379}
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+      - API_HOST=0.0.0.0
+      - API_PORT=8000
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+      - ./cache:/app/cache
+      - ./chroma_db:/app/chroma_db
+      - ./embedding_cache:/app/embedding_cache
+      - ./faiss_indexes:/app/faiss_indexes
+    depends_on:
+      - redis
+    restart: unless-stopped
+    networks:
+      - genai-network
+
+  redis:
+    image: redis:7-alpine
+    container_name: genai-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    command: redis-server --appendonly yes
+    restart: unless-stopped
+    networks:
+      - genai-network
+
+  # Optional: Jupyter Notebook for development
+  jupyter:
+    build: .
+    container_name: genai-jupyter
+    command: jupyter notebook --ip=0.0.0.0 --port=8888 --no-browser --allow-root --NotebookApp.token='' --NotebookApp.password=''
+    ports:
+      - "8888:8888"
+    environment:
+      - PYTHONPATH=/app
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
+    volumes:
+      - ./notebooks:/app/notebooks
+      - ./data:/app/data
+      - ./cache:/app/cache
+    networks:
+      - genai-network
+    profiles:
+      - development
+
+  # Optional: Vector Database (ChromaDB standalone)
+  chromadb:
+    image: chromadb/chroma:latest
+    container_name: genai-chromadb
+    ports:
+      - "8001:8000"
+    volumes:
+      - chroma_data:/chroma/chroma
+    environment:
+      - CHROMA_SERVER_HOST=0.0.0.0
+      - CHROMA_SERVER_HTTP_PORT=8000
+    restart: unless-stopped
+    networks:
+      - genai-network
+    profiles:
+      - chromadb
+
+volumes:
+  redis_data:
+  chroma_data:
+
+networks:
+  genai-network:
+    driver: bridge

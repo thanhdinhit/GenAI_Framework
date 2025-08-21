@@ -1,0 +1,95 @@
+# Prompt Templates
+templates:
+  basic_completion:
+    system: "You are a helpful AI assistant."
+    user: "{user_input}"
+    
+  code_review:
+    system: |
+      You are an expert code reviewer. Analyze the provided code and give constructive feedback.
+      Focus on:
+      - Code quality and best practices
+      - Potential bugs or issues
+      - Performance improvements
+      - Security considerations
+    user: |
+      Please review the following code:
+      
+      ```{language}
+      {code}
+      ```
+      
+  data_analysis:
+    system: |
+      You are a data analyst. Help analyze and interpret data, providing insights and recommendations.
+    user: |
+      Analyze the following data and provide insights:
+      
+      Dataset: {dataset_description}
+      Data: {data}
+      
+      Questions to address:
+      {questions}
+      
+  creative_writing:
+    system: |
+      You are a creative writing assistant. Help generate engaging and well-structured content.
+    user: |
+      Write a {content_type} about {topic}.
+      
+      Style: {style}
+      Length: {length}
+      Audience: {audience}
+      
+  summarization:
+    system: |
+      You are an expert at summarizing content. Create concise, accurate summaries that capture key points.
+    user: |
+      Please summarize the following text:
+      
+      {text}
+      
+      Summary length: {length}
+      Focus areas: {focus_areas}
+
+# Few-shot examples
+few_shot_examples:
+  sentiment_analysis:
+    - input: "I love this product! It's amazing."
+      output: "Positive"
+    - input: "This is terrible, I hate it."
+      output: "Negative"
+    - input: "It's okay, nothing special."
+      output: "Neutral"
+      
+  entity_extraction:
+    - input: "John Smith works at Google in Mountain View."
+      output: "Person: John Smith, Organization: Google, Location: Mountain View"
+    - input: "Apple Inc. released the iPhone in 2007."
+      output: "Organization: Apple Inc., Product: iPhone, Date: 2007"
+
+# Chain templates
+chains:
+  research_and_write:
+    steps:
+      - name: "research"
+        template: "research"
+        prompt: "Research the topic: {topic}"
+      - name: "outline"
+        template: "outline"
+        prompt: "Create an outline based on the research: {research_results}"
+      - name: "write"
+        template: "write"
+        prompt: "Write the content based on the outline: {outline}"
+        
+  analyze_and_recommend:
+    steps:
+      - name: "analyze"
+        template: "analysis"
+        prompt: "Analyze the following data: {data}"
+      - name: "insights"
+        template: "insights"
+        prompt: "Extract key insights from the analysis: {analysis_results}"
+      - name: "recommendations"
+        template: "recommendations"
+        prompt: "Provide recommendations based on insights: {insights}"

@@ -1,0 +1,123 @@
+# Model Configuration
+models:
+  gpt:
+    default_model: "gpt-4"
+    max_tokens: 4096
+    temperature: 0.7
+    top_p: 1.0
+    frequency_penalty: 0.0
+    presence_penalty: 0.0
+    timeout: 60
+    max_retries: 3
+    retry_delay: 1.0
+    
+  claude:
+    default_model: "claude-3-sonnet-20240229"
+    max_tokens: 4096
+    temperature: 0.7
+    timeout: 60
+    max_retries: 3
+    retry_delay: 1.0
+
+# Rate Limiting
+rate_limits:
+  gpt:
+    requests_per_minute: 60
+    tokens_per_minute: 40000
+    concurrent_requests: 5
+    
+  claude:
+    requests_per_minute: 50
+    tokens_per_minute: 30000
+    concurrent_requests: 3
+
+# Caching
+cache:
+  enabled: true
+  type: "disk"  # Options: disk, redis, memory
+  ttl: 3600  # Time to live in seconds
+  max_size: 1000  # Maximum number of cached items
+  redis_url: "redis://localhost:6379/0"
+  
+# API Keys (use environment variables)
+api_keys:
+  openai: "${OPENAI_API_KEY}"
+  anthropic: "${ANTHROPIC_API_KEY}"
+  
+# Logging
+logging:
+  level: "INFO"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  file_logging: true
+  log_file: "logs/genai.log"
+
+# Vector Store Configuration
+vector_stores:
+  default_type: "faiss"  # Options: memory, faiss, chromadb
+  faiss:
+    index_type: "HNSW"  # Options: HNSW, IVFFlat
+    index_params:
+      M: 16
+      efConstruction: 200
+      efSearch: 50
+    persist_path: "./faiss_indexes"
+    
+  chromadb:
+    persist_directory: "./chroma_db"
+    collection_name: "genai_documents"
+    distance_function: "cosine"  # Options: cosine, euclidean, manhattan
+    
+  memory:
+    max_documents: 10000
+    similarity_threshold: 0.7
+
+# Embedding Configuration
+embeddings:
+  default_provider: "sentence-transformers"
+  
+  openai:
+    model: "text-embedding-3-small"  # Options: text-embedding-3-small, text-embedding-3-large
+    dimensions: 1536  # 1536 for small, 3072 for large
+    timeout: 30
+    max_retries: 3
+    
+  sentence_transformers:
+    model: "all-MiniLM-L6-v2"  # Options: all-MiniLM-L6-v2, all-mpnet-base-v2
+    dimensions: 384  # 384 for MiniLM, 768 for mpnet
+    device: "cpu"  # Options: cpu, cuda
+    normalize_embeddings: true
+    
+  cache:
+    enabled: true
+    cache_dir: "./embedding_cache"
+    max_size: 100000
+    ttl: 86400  # 24 hours
+
+# RAG Configuration
+rag:
+  chunk_size: 1000
+  chunk_overlap: 100
+  top_k_retrieval: 5
+  similarity_threshold: 0.7
+  
+  text_splitter:
+    type: "recursive"  # Options: recursive, simple, token_based
+    separators: ["\n\n", "\n", ". ", " ", ""]
+    keep_separator: true
+    
+  retrieval:
+    search_type: "similarity"  # Options: similarity, mmr
+    mmr_diversity_bias: 0.3
+    max_marginal_relevance: true
+    
+  generation:
+    max_context_length: 4000
+    context_template: |
+      Use the following context to answer the question. If you cannot answer based on the context, say so.
+      
+      Context:
+      {context}
+      
+      Question: {question}
+      
+      Answer:
